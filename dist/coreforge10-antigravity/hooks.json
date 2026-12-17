@@ -1,0 +1,24 @@
+{
+  "cf10-bulk-read-amnesia-guard": {
+    "enabled": true,
+    "PostToolUse": [
+      {
+        "matcher": "read_file|view_file|call_mcp_tool|mcp_coreforge-cf10_.*|mcp_cf10-multicore_.*",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "python3 ./hooks/cf10_bulk_read_guard.py post-tool",
+            "timeout": 3
+          }
+        ]
+      }
+    ],
+    "PreInvocation": [
+      {
+        "type": "command",
+        "command": "python3 ./hooks/cf10_bulk_read_guard.py pre-invocation",
+        "timeout": 3
+      }
+    ]
+  }
+}

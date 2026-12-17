@@ -1,0 +1,96 @@
+{
+  "schema": "accurate-ventures.cf10-plugin-acceptance-receipt.v2",
+  "contract": "accurate-ventures.cf10-plugin-contract.v1",
+  "verified_utc": "2026-12-16T16:46:54Z",
+  "host": "hecate",
+  "live_host_configs_untouched": true,
+  "result": {
+    "surface": "gemini-antigravity",
+    "cf10_agent_client": "gemini-antigravity",
+    "engine_version": "2.2.1",
+    "mcp_server_info": {
+      "name": "coreforge-cf10-mcp",
+      "version": "2.2.1"
+    },
+    "rule_tokens": {
+      "chars": 590,
+      "o200k_base": 199,
+      "cl100k_base": 198
+    },
+    "tools_list_tokens": {
+      "chars": 1693,
+      "o200k_base": 412,
+      "cl100k_base": 397
+    },
+    "effective_standing_o200k_tokens": 254,
+    "gates": {
+      "1_known_symbol_direct_routing": true,
+      "2_existing_script_preserved": true,
+      "3_bulk_html_complete_sink_cap450": {
+        "pass": true,
+        "input_pages": 15,
+        "sink_rows_written": 15,
+        "response_o200k_tokens": 401
+      },
+      "4_screenshot_ocr_gate": {
+        "pass": true,
+        "panels_processed": 4,
+        "response_o200k_tokens": 682
+      },
+      "5_small_job_skip_path": {
+        "pass": true,
+        "status": "routing_skip_recommended",
+        "executed": false,
+        "side_effects_performed": false,
+        "sink_absent": true,
+        "response_o200k_tokens": 110
+      },
+      "6_persistence_and_token_budget": {
+        "pass": true,
+        "rule_o200k_tokens": 199,
+        "budget_limit_o200k": 200
+      },
+      "7_clean_uninstall_byte_parity": {
+        "pass": true,
+        "missing_binary_exit_127_verified": true,
+        "preserved_files_sha256_exact": {
+          "GEMINI.md": true,
+          "config.json": true,
+          "mcp_config.json": true,
+          "settings.json": true,
+          "plugin.json": true,
+          "gemini-extension.json": true,
+          "user_keep.toml": true
+        }
+      },
+      "11_full_spectrum_non_blueprint_recipes_and_doc21_safeguards": true,
+      "8_custom_flash_subagent_valid": true,
+      "9_debounced_6read_amnesia_hook_valid": true,
+      "12_public_git_repo_staging_clean": {
+        "pass": true,
+        "target_repo": "HalMaor/coreforge10-antigravity",
+        "public_file_count": 11
+      },
+      "13_live_antigravity_language_server_verified": {
+        "pass": true,
+        "mcp_servers": [
+          "coreforge-cf10_coreforge-cf10"
+        ],
+        "skills": [
+          "coreforge-cf10"
+        ],
+        "subagents": [
+          "cf10-batch-operator"
+        ],
+        "subagent_tools": [
+          "read_file",
+          "write_file",
+          "run_command",
+          "call_mcp_tool",
+          "send_message"
+        ]
+      }
+    },
+    "all_gates_passed": true
+  }
+}
