@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Antigravity-native non-blocking, debounced 6+ file-read amnesia guard for CoreForge 10.
+"""Antigravity-native non-blocking, debounced 6+ file-read amnesia guard for CoreForge 10 v0.4.1 (CF-10 v3.1).
 
 - Never blocks, rewrites, or slows down 1-5 file reads, rg -n searches, or existing scripts.
 - Only when >=6 separate read_file/view_file calls occur in a single turn with 0 CF-10 batch calls,
@@ -83,9 +83,10 @@ def handle_pre_invocation(payload: dict[str, Any]) -> dict[str, Any]:
                     "systemMessage": {
                         "systemMessage": (
                             "CoreForge 10 reminder: 6+ separate file reads ran this turn. "
-                            "For >=6-file keyword searches, multi-rule audits, HTML/contact batches, or >=4 text screenshots, "
-                            "consider coreforge-cf10 cf10_multicore_batch (or invoke_subagent cf10-batch-operator on flash); "
-                            "keep direct reads for targeted known files."
+                            "For PDF/DOCX/XLSX folders (structured_doc_extract), giant/nested-JSON logs (large_file_reduce), "
+                            "saved HTML/MD batches (document_chunk_extract), >=4 text screenshots (gpu_vision_ocr), "
+                            "or >=6-file keyword/regex scans, consider coreforge-cf10 cf10_multicore_batch "
+                            "(or invoke_subagent cf10-batch-operator on flash); keep direct reads for targeted known files."
                         )
                     }
                 }

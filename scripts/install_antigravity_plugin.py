@@ -110,7 +110,7 @@ def install_bundle(
 ) -> dict[str, Any]:
     target_dir = home / ".gemini" / "config" / "plugins" / plugin_dir_name
     bdir = (bin_dir or (home / ".local" / "bin")).expanduser().resolve()
-    mcp_bin = bdir / "cf10-mcp"
+    mcp_bin = (bdir / "cf10-agent") if (bdir / "cf10-agent").exists() else (bdir / "cf10-mcp")
     files_copied: list[dict[str, str]] = []
 
     for rel in BUNDLE_REL_PATHS:
@@ -188,11 +188,15 @@ def check_bundle(*, home: Path, plugin_dir_name: str, bin_dir: Path | None) -> d
     if not missing:
         manifest = json.loads((target_dir / "plugin.json").read_text(encoding="utf-8"))
         mcp_cfg = json.loads((target_dir / "mcp_config.json").read_text(encoding="utf-8"))
-        manifest_ok = manifest.get("name") == "coreforge-cf10" and manifest.get("version") == "2.2.1"
+        manifest_ok = manifest.get("name") == "coreforge-cf10" and manifest.get("version") == "0.4.1"
         srv = (mcp_cfg.get("mcpServers") or {}).get("coreforge-cf10") or {}
-        mcp_ok = (srv.get("env") or {}).get("CF10_AGENT_CLIENT") == "gemini-antigravity"
+        mcp_ok = (
+            (srv.get("env") or {}).get("CF10_AGENT_CLIENT") == "gemini-antigravity"
+            and "CF10_CANONICAL_BIN" in " ".join(str(a) for a in (srv.get("args") or []))
+        )
     bdir = (bin_dir or (home / ".local" / "bin")).expanduser().resolve()
-    mcp_bin = Path(os.environ.get("CF10_MCP_BIN") or (bdir / "cf10-mcp"))
+    default_bin = (bdir / "cf10-agent") if (bdir / "cf10-agent").exists() else (bdir / "cf10-mcp")
+    mcp_bin = Path(os.environ.get("CF10_MCP_BIN") or default_bin)
     return {
         "ok": (len(missing) == 0) and manifest_ok and mcp_ok,
         "plugin_dir": str(target_dir),

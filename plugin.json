@@ -1,16 +1,16 @@
 {
   "name": "coreforge-cf10",
   "displayName": "CoreForge 10 (CF-10)",
-  "version": "2.2.1",
-  "description": "Local multi-core CPU SIMD + GPU batch offload for plain-language keyword code search, multi-rule repo audits, dirty HTML/contact ETL, local SQLite/D1 SQL packing, Vision OCR, and spatial distance joins.",
+  "version": "0.4.1",
+  "description": "Local multi-core CPU SIMD + GPU batch engine for PDFs, scanned docs/OCR, Word/Excel extraction, giant nested-JSON/CSV log reduction, saved HTML/contact ETL, local SQLite/D1 packing, multi-rule repo audits, and spatial joins.",
   "logo": "assets/logo.svg",
   "suggestedPrompts": [
-    "Check CoreForge 10 engine status, hardware pools, and license state",
-    "Audit this repository across multiple regex rules using CoreForge 10",
-    "Extract clean deduplicated contact leads from a folder of HTML pages to JSONL"
+    "Extract clean text or verified invoice records from a folder of PDFs, scans, Word, and Excel files",
+    "Filter and group a large nested-JSON or CSV server log by service and latency using CoreForge 10",
+    "Check CoreForge 10 v3.1 engine status, Apple Metal GPU pool, and 14-day trial / license state"
   ],
   "author": {
-    "name": "Accurate Ventures LLC",
+    "name": "CoreForge 10 LLC",
     "url": "https://coreforge10.com"
   },
   "homepage": "https://coreforge10.com",

@@ -1,37 +1,43 @@
-# CoreForge 10 (`CF-10`) — Google Antigravity Plugin (`coreforge-cf10`)
+# CoreForge 10 (`CF-10`) — Google Antigravity Plugin (`coreforge-cf10` `v0.4.1`)
 
-Gemini-tuned native Google Antigravity plugin bundle (`plugin.json` + `mcp_config.json` + `rules/AGENTS.md` + `skills/coreforge-cf10/SKILL.md` + `agents/cf10-batch-operator.md` + `hooks.json` + `assets/logo.svg`) driving your locally installed **CoreForge 10 (`CF-10 >= 2.2.1`)** sealed engine (`CF10_AGENT_CLIENT=gemini-antigravity`).
+Gemini-tuned native Google Antigravity plugin bundle (`plugin.json` + `mcp_config.json` + `rules/AGENTS.md` + `skills/coreforge-cf10/SKILL.md` + `agents/cf10-batch-operator.md` + `hooks.json` + `assets/logo.svg`) driving your locally installed **CoreForge 10 (`CF-10 >= 3.1.3`, backwards-compatible with `>= 2.2.1`)** sealed engine (`CF10_AGENT_CLIENT=gemini-antigravity`).
 
-- **Contract:** `accurate-ventures.cf10-plugin-contract.v1` (`20-CF10-PLUGIN-INTEGRATION-CONTRACT.md`)
-- **Publisher / Licensor:** Accurate Ventures LLC (`CoreForge 10 LLC` — https://coreforge10.com)
-- **Signed Claims Source:** `cf10-claims.v2.json` (`coreforge10.claims.v2`, SHA-256 `6aac60fd6431df5105a237fe07ed6fd7e6b4af640fa646743452458e60d9cac2`)
-- **Gemini Empirical Range-Tuning Receipt:** `GEMINI-RANGE-TUNING-REPORT-20261216.md`
-
----
-
-## 1. Gemini-Specific Optimizations Over the Constant `CF-10 v2.2.1` Engine
-
-1. **Lazy-Schema Turn Saver (`197` `o200k_base` rule tokens + `55` lazy tool-listing tokens = `252` idle tokens):** Inlines the 3-key `cf10_multicore_batch` signature and measured Gemini break-evens (`>= 10` HTML pages at `cap=450`, `>= 6` audit files at `cap=700`, `>= 6` keyword files at `cap=max(750, 450*queries)`, `>= 3,500` rows for local SQLite speed, `>= 150k` pairs for Metal spatial joins).
-2. **`cf10-batch-operator` Background Subagent (`agents/cf10-batch-operator.md`):** Unlike Antigravity's built-in read-only `research` subagent (which has no MCP access), `Neon` / `Carbon` planners can delegate large sweeps to `cf10-batch-operator` on `Model: "flash"` (`18.0 s` & `2,223` `Flash` output tokens measured vs `201.0 s` & `10,203` `Carbon` output tokens without CF-10 on the dual `25`-file + `50`-page live probe).
-3. **Debounced 6+ Raw-Read Amnesia Guard (`hooks.json` + `hooks/cf10_bulk_read_guard.py`):** Zero interference (`{}`) on `1–5` file reads, `rg -n`, or existing scripts; injects at most one debounced `PreInvocation` reminder per turn if an agent reads `6+` separate files in a row without touching CF-10.
-4. **Gemini 4 Multimodal Split & Hot-Upgrade CLI Fallback:** Routes UI/CSS/layout debugging (and `1–3` images) to native Gemini 4 `read_file` vision while offloading `>= 4` text/table screenshots to `gpu_vision_ocr`, and includes an automatic `~/.local/bin/cf10 run-batch --output-sink` fallback if a resident IDE MCP daemon predates an upgraded binary on disk.
+- **Plugin Version / Engine Target:** `v0.4.1` · Tuned for `CoreForge 10 v3.1.3` (`cf10-agent` 2-tool compact surface + automatic zero-restart `CF10_CANONICAL_BIN` live engine hot-reload; automatic `cf10-mcp` fallback)
+- **Qualified Native Retail Platform Today:** **macOS Apple Silicon (`darwin-arm64`, macOS 14+, Apple M4 verified)**. *(Native Linux and Windows retail packages are held until clean-machine qualification completes; see https://coreforge10.com/#compatibility.)*
+- **Contract:** `accurate-ventures.cf10-plugin-contract.v1`
+- **Public Signed Claims Ledgers:**
+  - `v3` Per-Lane Public Ledger (`CoreForge 10 v3.1.0` benchmark baseline, never averaged across platforms): https://coreforge10.com/cf10-claims.json (`coreforge10.claims.v3`, `"edition": "public"`, SHA-256 `87b6ef6a03f51c059490d0322423779a48a5354fc78c876b8479ac598acd18ba`)
+  - `v2` Baseline Ledger (`CF-10 v2.2.1`): https://coreforge10.com/cf10-claims.v2.json (`coreforge10.claims.v2`, SHA-256 `6aac60fd6431df5105a237fe07ed6fd7e6b4af640fa646743452458e60d9cac2`)
 
 ---
 
-## 2. Prerequisites & Local Installation
+## 1. Gemini `v0.4.1` Optimizations Over the Constant `CF-10 v3.1` Engine
 
-Install the sealed **CoreForge 10 (`CF-10 >= 2.2.1`)** binary at `~/.local/bin/cf10` and `~/.local/bin/cf10-mcp` (14-day local trial or active `Ed25519` license key via https://coreforge10.com):
+1. **Compact 2-Tool `cf10-agent` Surface (`196` `o200k_base` Schema Tokens, `-54.2%` vs 7-Tool `cf10-mcp`):** Exposes only `cf10_multicore_status` and `cf10_multicore_batch` with `50–135`-token compact wire replies (`OK`, `SINK`, `AGG`, `GRP`, `RECEIPT`), paired with a `189`-token `rules/AGENTS.md` routing table (`<= 200`-token standing budget).
+2. **Zero-Restart Live Engine Hot-Reload (`CF10_CANONICAL_BIN`):** Exports `CF10_CANONICAL_BIN="$HOME/.local/bin/cf10"` so upgrading the local engine via `install.sh` automatically `os.execv` hot-reloads resident Antigravity MCP daemons in-place on the next tool call with zero IDE restart and zero dropped requests.
+3. **In-Process Multimodal Document & Nested-Log Routing (`structured_doc_extract` + `large_file_reduce`):** Offloads multi-file / `>= 8`-page vector PDFs, scanned raster PDFs (local Apple Vision OCR, zero cloud calls), Word `.docx`, and multi-sheet Excel `.xlsx` (`structured_doc_extract` with fail-closed invoice arithmetic verification) plus `>= 5 MB` nested-JSON/CSV server logs (`large_file_reduce` in `O(1)` memory with dotted field filters and inline `<= 10`-group `GRP` rollups).
+4. **Authoritative Local Handoff & `cf10-batch-operator` Flash Subagent:** Instructs Gemini models (`Neon`, `Carbon`, `Pro`, `Flash`, `Flash-Lite`) to treat `OK` `text_output_path` / `SINK` / `AGG` / `GRP` outputs as authoritative rather than re-opening raw images or multi-page PDFs with `read_file`, while `hooks/cf10_bulk_read_guard.py` stays silent (`{}`) on `1–5` file reads, `rg -n`, and existing scripts.
+
+---
+
+## 2. Prerequisites & Local Installation (`macOS Apple Silicon darwin-arm64`)
+
+1. Install the sealed **CoreForge 10 (`CF-10 v3.1.3`)** binary at `~/.local/bin/cf10` and `~/.local/bin/cf10-agent`, and mint a **14-day (`336`-hour) full-GPU no-card evaluation trial** (human acceptance of `CF10-TERMS-EULA-1.1` required at https://coreforge10.com/#trial, in `cf10 ui`, or in an interactive terminal):
 
 ```bash
-~/.local/bin/cf10 status
-~/.local/bin/cf10 verify-seal
+curl -fsSL https://codeforge-cf10-hub.albatross-weather-storm-catalog.workers.dev/install.sh | sh
+~/.local/bin/cf10 verify-seal --require-compiled
+~/.local/bin/cf10 activate --license-key cf9lic_YOUR_KEY   # or run: ~/.local/bin/cf10 ui
+~/.local/bin/cf10 doctor
 ```
+
+2. Install or update this Google Antigravity plugin wrapper:
 
 ```bash
 # Preview planned changes without writing files
 python3 scripts/install_antigravity_plugin.py --dry-run
 
-# Install into ~/.gemini/config/plugins/coreforge-cf10/ (or --home /tmp/sandbox for isolated testing)
+# Install or update in ~/.gemini/config/plugins/coreforge-cf10/
 python3 scripts/install_antigravity_plugin.py
 
 # Verify installed plugin manifest, rule, skill, subagent, hook, and MCP config
@@ -41,31 +47,25 @@ python3 scripts/install_antigravity_plugin.py --check
 python3 scripts/install_antigravity_plugin.py --uninstall
 ```
 
-Manage or toggle the bundle in Antigravity Customizations (`customization://coreforge-cf10`). *(If upgrading a developer workstation that previously ran an earlier `cf10-multicore` local stub plugin or standalone `cf10-multicore` MCP server entry, disable `customization://cf10-multicore` so only `coreforge-cf10` is active.)*
+Manage or toggle the bundle in Antigravity Customizations (`customization://coreforge-cf10`). *(If upgrading a workstation that previously ran an earlier `cf10-multicore` local stub plugin, disable or uninstall `customization://cf10-multicore` so only `coreforge-cf10` is active.)*
 
 ---
 
-## 3. Publishing to Google Antigravity Partner Marketplace
+## 3. Network & Data-Handling Disclosure
 
-1. Sync this open wrapper directory (`plugins/gemini-antigravity/`, zero compiled binaries or engine source) to its dedicated public wrapper repository (`HalMaor/coreforge10-antigravity`).
-2. Validate strictly with the Antigravity CLI: `agy plugin validate --strict .`
-3. Users can install immediately via `agy plugin install <repo-or-path>`, while submitting the repository through the **Antigravity Marketplace Partner Intake** (`Developer Tools` shelf; external local `cf10-mcp` binary dependency clearly disclosed) lists `antigravity-plugins-partners/plugin/coreforge-cf10` for 1-click `<plugin-card>` installation.
-
----
-
-## 4. Network & Data-Handling Disclosure (`21-CF10-ENGINE-HUB-DATA-DISCLOSURE-AND-GIT-INSTALL-GUIDE.md`)
-
-- **Privacy Notice:** https://coreforge10.com/privacy/
-- **100% Local Processing:** Zero source files, prompts, filenames, HTML pages, CSV/SQL rows, screenshots, OCR text, or local telemetry ever leave your machine during `cf10-mcp` or `cf10 run-batch` execution.
+- **Privacy Notice:** https://coreforge10.com/privacy-notice/
+- **Account Recovery, Seat Release & Key Rotation (No Key Needed):** https://coreforge10.com/account/
+- **100% Local Engine Processing:** Zero source files, PDFs, scanned page images, Word/Excel cells, prompts, filenames, HTML pages, CSV/SQL rows, screenshots, OCR text, or local telemetry ever leave your machine during `cf10-agent`, `cf10-mcp`, or `cf10 run-batch` execution. *(Only compact results you choose to pass into an AI chat session are seen by your chosen AI model provider.)*
 - **Public Binary Installer:** `curl -fsSL https://codeforge-cf10-hub.albatross-weather-storm-catalog.workers.dev/install.sh | sh`
 - **License Endpoints (`2` total):**
-  1. `POST /v1/license/activate` — runs **only** when the user explicitly executes `cf10 activate --license-key <KEY>`, sending `{license_key, machine_fingerprint_sha256, binary_version, cores_detected, client_epoch}` and saving `node_lease.signed.json` locally.
-  2. `GET /v1/license/crl` — read-only fetch of Accurate Ventures LLC's Ed25519-signed revocation list (`0` query params, `0` user or machine identifiers sent; `14-day` paid & trial lease window).
+  1. `POST /v1/license/activate` (and signed lease renewal) — binds `{license_key, machine_fingerprint_sha256, binary_version, cores_detected}` and saves `state/node_lease.signed.json` locally (`336`-hour 14-day evaluation lease from first activation).
+  2. `GET /v1/license/crl` — read-only fetch of the Ed25519-signed revocation list (`0` query params, `0` user or machine identifiers sent).
 
 ---
 
-## 5. License & Legal
+## 4. License & Legal
 
-- **Google Antigravity Plugin Wrapper (this repository):** Licensed under the [MIT License](LICENSE). The MIT License applies solely to the plain-text plugin manifests, launcher/hook scripts, rules, subagent prompt, and skill instructions in this repository.
-- **CoreForge 10 Engine (`cf10` / `cf10-mcp`):** Separately installed proprietary compiled software (`© 2026 CoreForge 10 LLC & Accurate Ventures, LLC. All Rights Reserved. U.S. Patent Pending.`), governed by the CoreForge 10 Engine License Agreement at https://coreforge10.com — not licensed under the MIT License.
-- **Trademarks & Contact:** `CoreForge 10™` and `CodeForge 10™` are trademarks of Accurate Ventures, LLC. No trademark rights are granted by the wrapper license. Support: `admin@coreforge10.com`.
+- **Plugin / Extension Wrapper (this repository):** Licensed under the [MIT License](LICENSE). The MIT License applies **solely** to the plain-text plugin manifests, launcher/hook/installer scripts, rules, subagent/command definitions, and skill instructions in this repository (`0` compiled engine binaries or proprietary engine source included).
+- **CoreForge 10 Engine (`cf10` / `cf10-agent` / `cf10-mcp`):** Separately installed proprietary compiled software governed by the **CoreForge 10 Terms of Service & End-User License Agreement (`CF10-TERMS-EULA-1.1`, SHA-256 `914888eed14b8ed9244df403405ba59876ae005d988f3d80304d631107764203`)** at https://coreforge10.com/terms/ (raw Markdown: https://coreforge10.com/cf10-terms-and-eula-v1.md) and Privacy Notice at https://coreforge10.com/privacy-notice/ — **not** licensed under the MIT License. Automated AI agents cannot accept the EULA on a human user's behalf.
+- **Qualified Native Retail Platform Today:** **macOS Apple Silicon (`darwin-arm64`, macOS 14+, Apple M4 verified)**; native Linux and Windows retail packages are held until clean-machine qualification completes (https://coreforge10.com/#compatibility).
+- **Copyright, Corporate Entity & Trademarks:** `© 2026 Accurate Ventures, LLC (CoreForge 10™; commercial distribution transitioning to CoreForge 10 LLC effective January 1, 2027). All Rights Reserved. U.S. Patent Pending.` `CoreForge 10™` and `CodeForge 10™` are trademarks of Accurate Ventures, LLC. No trademark rights are granted by the wrapper license. Key-free account recovery & seat release: https://coreforge10.com/account/ · Support: `admin@coreforge10.com`.
