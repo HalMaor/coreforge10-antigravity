@@ -1,8 +1,15 @@
 # CoreForge 10 (`CF-10`) — Google Antigravity Plugin (`coreforge-cf10` `v0.4.1`)
 
+## First use
+
+The MCP wrapper connects locally even before the CoreForge engine is installed. Call the status tool for setup instructions, install the signed engine with your approval, then retry in the same MCP session. Starting the MCP server does not download software or accept a license. With CF10 3.1.5 or later, use the local setup wizard or an interactive `cf10 trial` to start the 14-day trial.
+
+The local onboarding bridge uses Node.js 18 or later.
+
+
 Gemini-tuned native Google Antigravity plugin bundle (`plugin.json` + `mcp_config.json` + `rules/AGENTS.md` + `skills/coreforge-cf10/SKILL.md` + `agents/cf10-batch-operator.md` + `hooks.json` + `assets/logo.svg`) driving your locally installed **CoreForge 10 (`CF-10 >= 3.1.3`, backwards-compatible with `>= 2.2.1`)** sealed engine (`CF10_AGENT_CLIENT=gemini-antigravity`).
 
-- **Plugin Version / Engine Target:** `v0.4.1` · Tuned for `CoreForge 10 v3.1.3` (`cf10-agent` 2-tool compact surface + automatic zero-restart `CF10_CANONICAL_BIN` live engine hot-reload; automatic `cf10-mcp` fallback)
+- **Plugin Version / Engine Target:** `v0.5.0` · Tuned for `CoreForge 10 v3.1.3` (`cf10-agent` 2-tool compact surface + automatic zero-restart `CF10_CANONICAL_BIN` live engine hot-reload; automatic `cf10-mcp` fallback)
 - **Qualified Native Retail Platform Today:** **macOS Apple Silicon (`darwin-arm64`, macOS 14+, Apple M4 verified)**. *(Native Linux and Windows retail packages are held until clean-machine qualification completes; see https://coreforge10.com/#compatibility.)*
 - **Contract:** `accurate-ventures.cf10-plugin-contract.v1`
 - **Public Signed Claims Ledgers:**
@@ -22,7 +29,7 @@ Gemini-tuned native Google Antigravity plugin bundle (`plugin.json` + `mcp_confi
 
 ## 2. Prerequisites & Local Installation (`macOS Apple Silicon darwin-arm64`)
 
-1. Install the sealed **CoreForge 10 (`CF-10 v3.1.3`)** binary at `~/.local/bin/cf10` and `~/.local/bin/cf10-agent`, and mint a **14-day (`336`-hour) full-GPU no-card evaluation trial** (human acceptance of `CF10-TERMS-EULA-1.1` required at https://coreforge10.com/#trial, in `cf10 ui`, or in an interactive terminal):
+1. Install the sealed **CoreForge 10 (`CF-10 v3.1.3`)** binary at `~/.local/bin/cf10` and `~/.local/bin/cf10-agent`, and mint a **14-day (`336`-hour) full-GPU no-card evaluation trial** (human acceptance of `CF10-TERMS-EULA-1.2` required at https://coreforge10.com/#trial, in `cf10 ui`, or in an interactive terminal):
 
 ```bash
 curl -fsSL https://codeforge-cf10-hub.albatross-weather-storm-catalog.workers.dev/install.sh | sh
@@ -66,6 +73,6 @@ Manage or toggle the bundle in Antigravity Customizations (`customization://core
 ## 4. License & Legal
 
 - **Plugin / Extension Wrapper (this repository):** Licensed under the [MIT License](LICENSE). The MIT License applies **solely** to the plain-text plugin manifests, launcher/hook/installer scripts, rules, subagent/command definitions, and skill instructions in this repository (`0` compiled engine binaries or proprietary engine source included).
-- **CoreForge 10 Engine (`cf10` / `cf10-agent` / `cf10-mcp`):** Separately installed proprietary compiled software governed by the **CoreForge 10 Terms of Service & End-User License Agreement (`CF10-TERMS-EULA-1.1`, SHA-256 `914888eed14b8ed9244df403405ba59876ae005d988f3d80304d631107764203`)** at https://coreforge10.com/terms/ (raw Markdown: https://coreforge10.com/cf10-terms-and-eula-v1.md) and Privacy Notice at https://coreforge10.com/privacy-notice/ — **not** licensed under the MIT License. Automated AI agents cannot accept the EULA on a human user's behalf.
+- **CoreForge 10 Engine (`cf10` / `cf10-agent` / `cf10-mcp`):** Separately installed proprietary compiled software governed by the **CoreForge 10 Terms of Service & End-User License Agreement (`CF10-TERMS-EULA-1.2`, SHA-256 `cc9b956334244dffd2a92f3ef6a37eede904847a81f2e3adc483e1c332e210b3`)** at https://coreforge10.com/terms/ (raw Markdown: https://coreforge10.com/cf10-terms-and-eula-v1.md) and Privacy Notice at https://coreforge10.com/privacy-notice/ — **not** licensed under the MIT License. Automated AI agents cannot accept the EULA on a human user's behalf.
 - **Qualified Native Retail Platform Today:** **macOS Apple Silicon (`darwin-arm64`, macOS 14+, Apple M4 verified)**; native Linux and Windows retail packages are held until clean-machine qualification completes (https://coreforge10.com/#compatibility).
 - **Copyright, Corporate Entity & Trademarks:** `© 2026 Accurate Ventures, LLC (CoreForge 10™; commercial distribution transitioning to CoreForge 10 LLC effective January 1, 2027). All Rights Reserved. U.S. Patent Pending.` `CoreForge 10™` and `CodeForge 10™` are trademarks of Accurate Ventures, LLC. No trademark rights are granted by the wrapper license. Key-free account recovery & seat release: https://coreforge10.com/account/ · Support: `admin@coreforge10.com`.

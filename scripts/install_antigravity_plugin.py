@@ -22,6 +22,8 @@ RECEIPT_NAME = ".cf10-install-receipt.json"
 RULE_BEGIN = "<!-- BEGIN COREFORGE-CF10-INSTRUCTIONS -->"
 RULE_END = "<!-- END COREFORGE-CF10-INSTRUCTIONS -->"
 BUNDLE_REL_PATHS = (
+    "server/cf10-mcp-bridge.js",
+    "server/cf10_terminal_setup.py",
     "plugin.json",
     "README.md",
     "mcp_config.json",
@@ -223,6 +225,10 @@ def main(argv: list[str] | None = None) -> int:
     home = Path(args.home).expanduser().resolve()
     bdir = Path(args.bin_dir).expanduser().resolve() if args.bin_dir else None
 
+    if not args.check and not args.uninstall:
+        sys.path.insert(0, str(PACKAGE_ROOT / "server"))
+        from cf10_terminal_setup import interactive_setup
+        interactive_setup(home, disabled=args.dry_run or bdir is not None)
     if args.check:
         res = check_bundle(home=home, plugin_dir_name=args.plugin_dir_name, bin_dir=bdir)
     elif args.uninstall:

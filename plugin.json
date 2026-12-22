@@ -1,7 +1,7 @@
 {
   "name": "coreforge-cf10",
   "displayName": "CoreForge 10 (CF-10)",
-  "version": "0.4.1",
+  "version": "0.5.0",
   "description": "Local multi-core CPU SIMD + GPU batch engine for PDFs, scanned docs/OCR, Word/Excel extraction, giant nested-JSON/CSV log reduction, saved HTML/contact ETL, local SQLite/D1 packing, multi-rule repo audits, and spatial joins.",
   "logo": "assets/logo.svg",
   "suggestedPrompts": [
