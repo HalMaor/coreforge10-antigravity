@@ -1,16 +1,19 @@
-# CoreForge 10 (`CF-10`) — Google Antigravity Plugin (`coreforge-cf10` `v0.4.1`)
+# CoreForge 10 (`CF-10`) — Google Antigravity Plugin (`coreforge-cf10` `v0.5.1`)
 
-## First use
+## Companion Local Engine & Free 14-Day Full-GPU Trial (No Payment Card)
 
-The MCP wrapper connects locally even before the CoreForge engine is installed. Call the status tool for setup instructions, install the signed engine with your approval, then retry in the same MCP session. Starting the MCP server does not download software or accept a license. With CF10 3.1.5 or later, use the local setup wizard or an interactive `cf10 trial` to start the 14-day trial.
+> **What this repository is:** This MIT package is the lightweight, zero-network local **MCP connector** (`0` bundled engine binaries, `0` automatic downloads on startup). Net tangible multi-core CPU SIMD + hardware GPU acceleration and context-token savings are unlocked by pairing it with the **companion local CoreForge 10 engine (`cf10`)**:
+> - **macOS (Apple Silicon) & Linux (`x86_64`):** `curl -fsSL https://codeforge-cf10-hub.albatross-weather-storm-catalog.workers.dev/install.sh | sh && ~/.local/bin/cf10 ui` *(or `brew install --cask HalMaor/tap/cf10 && cf10 ui` on macOS)*
+> - **Windows 10 / 11 (`x64`):** `winget install 9N8HXPTDFX46 --source msstore` then run `cf10 ui`
+> - **Headless / SSH Trial Activation:** `~/.local/bin/cf10 trial` (or web setup at https://coreforge10.com/#trial)
+> - **Zero-Forensics Agent & User Workload Guide:** See **[AGENTS-GUIDE.md](AGENTS-GUIDE.md)** — use `cf10_multicore_batch` for `2+`/`8+p` PDFs/DOCX/XLSX (`structured_doc_extract`), `4+` OCR images (`gpu_vision_ocr`), `5 MB+` logs/JSONL/CSV (`large_file_reduce`), `10+` HTML/MD docs (`document_chunk_extract`), `6+` file search/audits (`gpu_semantic_index`, `codebase_file_scan`), SQLite/D1 packs (`d1_sql_pack`), and `150k+` geo joins (`gpu_spatial_matrix`); leave `1–5` small files and single `rg -n` lookups to native tools. Once installed, your active MCP session detects `cf10-agent` automatically without restarting.
 
 The local onboarding bridge uses Node.js 18 or later.
 
-
 Gemini-tuned native Google Antigravity plugin bundle (`plugin.json` + `mcp_config.json` + `rules/AGENTS.md` + `skills/coreforge-cf10/SKILL.md` + `agents/cf10-batch-operator.md` + `hooks.json` + `assets/logo.svg`) driving your locally installed **CoreForge 10 (`CF-10 >= 3.1.3`, backwards-compatible with `>= 2.2.1`)** sealed engine (`CF10_AGENT_CLIENT=gemini-antigravity`).
 
-- **Plugin Version / Engine Target:** `v0.5.0` · Tuned for `CoreForge 10 v3.1.3` (`cf10-agent` 2-tool compact surface + automatic zero-restart `CF10_CANONICAL_BIN` live engine hot-reload; automatic `cf10-mcp` fallback)
-- **Qualified Native Retail Platform Today:** **macOS Apple Silicon (`darwin-arm64`, macOS 14+, Apple M4 verified)**. *(Native Linux and Windows retail packages are held until clean-machine qualification completes; see https://coreforge10.com/#compatibility.)*
+- **Plugin Version / Engine Target:** `v0.5.1` · Tuned for `CoreForge 10 v3.1.3` (`cf10-agent` 2-tool compact surface + automatic zero-restart `CF10_CANONICAL_BIN` live engine hot-reload; automatic `cf10-mcp` fallback)
+- **Qualified Native Retail Platform Today:** **macOS Apple Silicon (`darwin-arm64`, macOS 14+, Apple M4 verified)**, **Linux (`linux-x86_64`, `GLIBC <= 2.34`)**, and **Windows 10/11 (`x64` via Microsoft Store `9N8HXPTDFX46` & `winget`)** — see https://coreforge10.com/#compatibility.
 - **Contract:** `accurate-ventures.cf10-plugin-contract.v1`
 - **Public Signed Claims Ledgers:**
   - `v3` Per-Lane Public Ledger (`CoreForge 10 v3.1.0` benchmark baseline, never averaged across platforms): https://coreforge10.com/cf10-claims.json (`coreforge10.claims.v3`, `"edition": "public"`, SHA-256 `87b6ef6a03f51c059490d0322423779a48a5354fc78c876b8479ac598acd18ba`)
