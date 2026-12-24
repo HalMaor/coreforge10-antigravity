@@ -191,7 +191,7 @@ def check_bundle(*, home: Path, plugin_dir_name: str, bin_dir: Path | None) -> d
     if not missing:
         manifest = json.loads((target_dir / "plugin.json").read_text(encoding="utf-8"))
         mcp_cfg = json.loads((target_dir / "mcp_config.json").read_text(encoding="utf-8"))
-        manifest_ok = manifest.get("name") == "coreforge-cf10" and manifest.get("version") in ("0.5.1", "0.5.0", "0.4.1")
+        manifest_ok = manifest.get("name") == "coreforge-cf10" and manifest.get("version") in ("0.5.2", "0.5.1", "0.5.0", "0.4.1")
         srv = (mcp_cfg.get("mcpServers") or {}).get("coreforge-cf10") or {}
         mcp_ok = (
             (srv.get("env") or {}).get("CF10_AGENT_CLIENT") == "gemini-antigravity"
