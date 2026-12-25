@@ -6,7 +6,8 @@
         "${PLUGIN_ROOT}/server/cf10-mcp-bridge.js"
       ],
       "env": {
-        "CF10_AGENT_CLIENT": "gemini-antigravity"
+        "CF10_AGENT_CLIENT": "gemini-antigravity",
+        "CF10_MCP_INSTRUCTIONS": "short"
       }
     }
   }

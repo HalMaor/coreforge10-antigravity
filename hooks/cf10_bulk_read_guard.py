@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Antigravity-native non-blocking, debounced 6+ file-read amnesia guard for CoreForge 10 v0.4.1 (CF-10 v3.1).
+"""Antigravity-native non-blocking, debounced 6+ file-read reminder for CoreForge 10 v0.6.0-rc.1 (Desktop Compute).
 
 - Never blocks, rewrites, or slows down 1-5 file reads, rg -n searches, or existing scripts.
 - Only when >=6 separate read_file/view_file calls occur in a single turn with 0 CF-10 batch calls,
@@ -82,11 +82,12 @@ def handle_pre_invocation(payload: dict[str, Any]) -> dict[str, Any]:
                 {
                     "systemMessage": {
                         "systemMessage": (
-                            "CoreForge 10 reminder: 6+ separate file reads ran this turn. "
-                            "For PDF/DOCX/XLSX folders (structured_doc_extract), giant/nested-JSON logs (large_file_reduce), "
-                            "saved HTML/MD batches (document_chunk_extract), >=4 text screenshots (gpu_vision_ocr), "
-                            "or >=6-file keyword/regex scans, consider coreforge-cf10 cf10_multicore_batch "
-                            "(or invoke_subagent cf10-batch-operator on flash); keep direct reads for targeted known files."
+                            "CoreForge 10 desktop compute reminder: 6+ separate file reads ran this turn. "
+                            "Keep targeted known-file reads direct; for bulk spatial/vector joins (gpu_spatial_matrix), "
+                            "10+ saved HTML/MD corpora (document_chunk_extract), 50MB+ or partitioned logs/CSV (large_file_reduce), "
+                            "SQLite/D1 packs (d1_sql_pack), 50+ file multi-rule occurrence/AST scans (codebase_file_scan), "
+                            "or supporting PDF/DOCX/XLSX/4+ image folders, consider cf10_multicore_batch "
+                            "(or invoke_subagent cf10-batch-operator on flash)."
                         )
                     }
                 }

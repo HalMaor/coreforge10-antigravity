@@ -191,11 +191,14 @@ def check_bundle(*, home: Path, plugin_dir_name: str, bin_dir: Path | None) -> d
     if not missing:
         manifest = json.loads((target_dir / "plugin.json").read_text(encoding="utf-8"))
         mcp_cfg = json.loads((target_dir / "mcp_config.json").read_text(encoding="utf-8"))
-        manifest_ok = manifest.get("name") == "coreforge-cf10" and manifest.get("version") in ("0.5.4", "0.5.3", "0.5.2", "0.5.1", "0.5.0", "0.4.1")
+        manifest_ok = manifest.get("name") == "coreforge-cf10" and manifest.get("version") in (
+            "0.6.0", "0.6.0-rc.1", "0.5.4", "0.5.3", "0.5.2", "0.5.1", "0.5.0", "0.4.1"
+        )
         srv = (mcp_cfg.get("mcpServers") or {}).get("coreforge-cf10") or {}
+        args_joined = " ".join(str(a) for a in (srv.get("args") or []))
         mcp_ok = (
             (srv.get("env") or {}).get("CF10_AGENT_CLIENT") == "gemini-antigravity"
-            and "CF10_CANONICAL_BIN" in " ".join(str(a) for a in (srv.get("args") or []))
+            and ("cf10-mcp-bridge.js" in args_joined or "CF10_CANONICAL_BIN" in args_joined)
         )
     bdir = (bin_dir or (home / ".local" / "bin")).expanduser().resolve()
     default_bin = (bdir / "cf10-agent") if (bdir / "cf10-agent").exists() else (bdir / "cf10-mcp")

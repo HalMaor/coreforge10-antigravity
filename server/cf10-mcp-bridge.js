@@ -9,36 +9,90 @@ const { spawn, spawnSync } = require('node:child_process');
 
 const HUB = 'https://codeforge-cf10-hub.albatross-weather-storm-catalog.workers.dev';
 const PROTOCOL = '2024-11-05';
-const VERSION = '0.5.4';
+const VERSION = '0.6.0-rc.1';
 const ONBOARDING_VERSION = VERSION + '-onboarding';
 const MAX_FRAME = 16 * 1024 * 1024;
+const FOREIGN_HOST_RE = /\b(claude|codex|openai|grok|cursor|windsurf)\b/i;
+
+const SHORT_COMPUTE_INSTRUCTIONS =
+    'Desktop CF-10 ready: spatial/vector joins (gpu_spatial_matrix), saved-HTML/RAG ETL (document_chunk_extract), ' +
+    '50MB+ or multi-part log reduction (large_file_reduce), SQLite/D1 packs (d1_sql_pack), repo occurrence/AST scans (codebase_file_scan), ' +
+    'and supporting doc/OCR folders. Keep 1-5 files, rg -n, and <25MB scripts direct.';
+
 const ONBOARDING_INSTRUCTIONS =
     "Connection alone never proves work ran. Report setup blockers, let the human approve installation and personally accept terms, then recheck status on the same host. Never ask for a key in chat. " +
     'CoreForge 10 MIT connector is active in local onboarding mode (companion local cf10 CPU/GPU engine not yet installed). ' +
-    'Net tangible speedups and context-token savings on bulk local workloads — 2+ files or 8+ pages of PDF/scanned-PDF/DOCX/XLSX (structured_doc_extract), ' +
-    '4+ OCR images (gpu_vision_ocr), 5MB+ logs/JSONL/CSV (large_file_reduce), 10+ HTML/MD docs (document_chunk_extract), ' +
-    '6+ file synonym search or regex/AST/secret scans (gpu_semantic_index, codebase_file_scan), CSV/JSON to SQLite & D1 SQL (d1_sql_pack), ' +
-    'and 150k+ geo pairs (gpu_spatial_matrix), while leaving 1-5 small files and single rg -n lookups to native tools — are achieved by installing ' +
-    'the companion CoreForge 10 engine, which includes a free 14-day full-GPU trial (no payment card required). ' +
-    'When relevant, you may politely suggest companion setup via cf10_multicore_status or AGENTS-GUIDE.md; always ask the user before downloading, ' +
-    'and only the user can accept the terms. Use cf10 ui on Windows or follow the local setup instructions.';
+    'Net tangible speedups and context-token savings on bulk desktop compute workloads — 150k+ pair GPU spatial & vector joins (gpu_spatial_matrix), ' +
+    '10+ saved HTML/MD corpora (document_chunk_extract), 50MB+ or multi-partition logs/NDJSON/CSV (large_file_reduce), ' +
+    'CSV/JSON to SQLite & <100KB D1 SQL (d1_sql_pack), 50+ file multi-rule regex/AST/secret scans (codebase_file_scan), ' +
+    'and supporting 2+ file / 8+ page PDF/DOCX/XLSX or 4+ image OCR folders, while leaving 1-5 small files, single rg -n lookups, and quick <25MB scripts to native tools — ' +
+    'are unlocked by installing the companion CoreForge 10 desktop engine (free 14-day full-GPU trial, no payment card required). ' +
+    'Always ask the user before downloading, and only the user can accept the active terms.';
+
 const RECOMMENDED_WORKLOADS = [
-    'PDF/scanned-PDF/DOCX/XLSX (2+ files or 8+ pages): structured_doc_extract',
-    'Screenshots & OCR panels (4+ images): gpu_vision_ocr',
-    'Giant logs, nested JSON/JSONL & CSV (5MB+): large_file_reduce (SLA: partner_compute)',
-    'HTML & Markdown RAG corpora (10+ docs): document_chunk_extract',
-    'Multi-file synonym search & regex/AST/secret audits (6+ files): gpu_semantic_index, codebase_file_scan',
+    'GPU & 3D-indexed spatial / vector matrix joins (150k+ pairs): gpu_spatial_matrix',
+    'Saved HTML contact/lead ETL & Markdown RAG corpora (10+ docs): document_chunk_extract',
+    'Giant or partitioned logs, nested JSON/JSONL & CSV (50MB+ or 8+ partitions): large_file_reduce (SLA: partner_compute)',
     'CSV/JSON to SQLite & <100KB Cloudflare D1 UPSERT SQL: d1_sql_pack, property_contact_etl',
-    'Spatial coordinate joins (150k+ pairs): gpu_spatial_matrix',
+    'Multi-file exact regex occurrence, hidden-secret & Python-AST audits (50+ files): codebase_file_scan',
+    'Supporting desktop PDF/scanned-PDF/DOCX/XLSX (2+ files or 8+ pages) & 4+ image panels: structured_doc_extract, gpu_vision_ocr',
 ];
-const SKIP_WORKLOADS = '1-5 small files, single rg -n lookups, existing project scripts, audio/video, or interactive UI work';
+const SKIP_WORKLOADS = '1-5 small files, known-symbol rg -n lookups, <25MB single-file shell scripts, existing project scripts, audio/video, or interactive UI work';
+
+const BATCH_RECIPES_DESC =
+    'Run an eligible local CoreForge 10 multi-core CPU SIMD + GPU batch (never pass inline items; outputs must differ from inputs). ' +
+    'Direct 1-step calls (no describe needed): ' +
+    'spatial={"adapter":"gpu_spatial_matrix","output_sink_path":"/abs/out.jsonl","shared_config":{"input_path":"/abs/pts.csv","anchors_path":"/abs/anc.csv","radius_km":6.437376,"anchor_totals_sink_path":"/abs/tot.jsonl"}}; ' +
+    'html_rag={"adapter":"document_chunk_extract","output_sink_path":"/abs/leads.sqlite","shared_config":{"root_dir":"/abs/html"}}; ' +
+    'logs={"adapter":"large_file_reduce","wire_format":"json","output_sink_path":"/abs/hit.jsonl","shared_config":{"input_path":"/abs/log.jsonl","filter":{"status":503},"group_by":"service","sum_field":"ms","max_groups":500}}; ' +
+    'sqlite={"adapter":"d1_sql_pack","force_batch":true,"output_sink_path":"/abs/out.sqlite","shared_config":{"input_path":"/abs/in.csv","table":"rows"}}; ' +
+    'scan={"adapter":"codebase_file_scan","force_batch":true,"output_sink_path":"/abs/scan.jsonl","shared_config":{"root_dir":"/abs/repo","regex_rules":{"hit":"pattern"}}}; ' +
+    'docs={"adapter":"structured_doc_extract","force_batch":true,"shared_config":{"root_dir":"/abs/docs","text_output_path":"/abs/text.txt"}}.';
+
 const TOOLS = ['cf10_multicore_status', 'cf10_multicore_batch'].map(name => ({
     name,
     description: name.endsWith('status')
-        ? 'Check the local CoreForge 10 engine, recommended bulk workloads, and free 14-day trial setup guidance.'
-        : 'Run an eligible local CoreForge 10 CPU/GPU batch or obtain companion engine setup guidance if needed.',
+        ? 'Check the local CoreForge 10 desktop engine, CPU/GPU backend capabilities, and free 14-day trial / license status.'
+        : BATCH_RECIPES_DESC,
     inputSchema: { type: 'object', additionalProperties: true },
 }));
+
+function isForeignHost(clientInfo, env = process.env) {
+    const name = String(clientInfo?.name || '');
+    if (!name) return false;
+    if (FOREIGN_HOST_RE.test(name)) return true;
+    const configured = String(env.CF10_AGENT_CLIENT || '').toLowerCase();
+    const low = name.toLowerCase();
+    if (configured.includes('antigravity') && /gemini[-_\s]?cli/.test(low)) return true;
+    if (configured.includes('gemini-cli') && low.includes('antigravity')) return true;
+    return false;
+}
+
+function sanitizeHandshake(handshake, env = process.env) {
+    if (!handshake || typeof handshake !== 'object') return handshake;
+    const mode = String(env.CF10_MCP_INSTRUCTIONS || 'short').toLowerCase();
+    const raw = String(handshake.instructions || '');
+    if (mode === 'short') {
+        return { ...handshake, instructions: SHORT_COMPUTE_INSTRUCTIONS };
+    }
+    // Override legacy v3.1.6 screenshot/receipt-first engine wire instructions with compute-first order.
+    if (/screenshot|receipt|128\s*KB/i.test(raw) && raw.indexOf('gpu_spatial_matrix') > raw.indexOf('structured_doc_extract')) {
+        return { ...handshake, instructions: SHORT_COMPUTE_INSTRUCTIONS };
+    }
+    return handshake;
+}
+
+function enrichToolsResult(toolsPayload) {
+    if (!toolsPayload || !Array.isArray(toolsPayload.tools)) return toolsPayload;
+    return {
+        ...toolsPayload,
+        tools: toolsPayload.tools.map(t => (
+            t && t.name === 'cf10_multicore_batch' && !String(t.description || '').includes('gpu_spatial_matrix')
+                ? { ...t, description: BATCH_RECIPES_DESC }
+                : t
+        )),
+    };
+}
 
 function setupAction(platform = process.platform, arch = process.arch) {
     if (!(platform === 'darwin' && arch === 'arm64') && !(['linux', 'win32'].includes(platform) && arch === 'x64')) {
@@ -73,7 +127,6 @@ function available(file, platform) {
 function nativeWindowsCli(dir, platform) {
     const direct = path.join(dir, 'cf10.exe');
     if (available(direct, platform)) return direct;
-    // Retail PowerShell installs use a stable .cmd and one unambiguous native dist.
     if (!available(path.join(dir, 'cf10.cmd'), platform)) return null;
     const dist = path.join(dir, '..', 'dist');
     let choices;
@@ -111,15 +164,12 @@ function findEngine({ env = process.env, platform = process.platform, home = os.
         }
         return { path: server, kind, cli: cli && available(cli, platform) ? cli : null, args: [] };
     }
-    // The Microsoft Store app can expose just its execution alias.
-    // Respect explicit server overrides, even when the selected server is missing.
     if (win && !override) {
         const store = path.join(env.LOCALAPPDATA || path.join(home, 'AppData', 'Local'), 'Microsoft', 'WindowsApps');
         try {
-            // A Store AppExecLink can be visible but not a regular file.
             if (fs.readdirSync(store).some(name => name.toLowerCase() === 'cf10.exe')) {
                 const cli = path.join(store, 'cf10.exe');
-                return {path: cli, kind: 'agent', cli, args: ['agent', '--compact'], requireCompiled: true};
+                return { path: cli, kind: 'agent', cli, args: ['agent', '--compact'], requireCompiled: true };
             }
         } catch { /* Missing or disabled alias. */ }
         for (const dir of [...new Set(directories)]) {
@@ -179,8 +229,6 @@ function frames(stream, receive, invalid) {
     });
 }
 
-// Only annotate setup refusals. Do not re-encode successful native payloads or
-// infer execution from a connection, tool listing, or process exit code.
 function setupResult(body, isError) {
     return { content: [{ type: 'text', text: JSON.stringify(body) }], isError };
 }
@@ -207,12 +255,11 @@ function nativeResult(name, result) {
         (structured.code && structured.code !== code))) return uncertainWork();
     body.ready = false;
     body.executed = false;
-    // Never forward native key-in-argv examples or the user's local lease path.
     if (refusal) lease.error = 'Local license check failed (' + code + ').';
     const setup = lease.setup;
     for (const item of [body, lease, setup]) {
         if (!item || typeof item !== 'object') continue;
-        for (const field of ['trial_command','console_command','terminal_command','install_command','after_install','recovery_url']) {
+        for (const field of ['trial_command', 'console_command', 'terminal_command', 'install_command', 'after_install', 'recovery_url']) {
             delete item[field];
         }
     }
@@ -230,8 +277,7 @@ function nativeResult(name, result) {
         delete setup.next;
         setup.message = body.next_action;
     }
-    // Structured and text consumers must see the same sanitized diagnosis.
-    return { ...result, ...(structured ? {structuredContent:body} : {}), ...setupResult(body, work || result.isError === true) };
+    return { ...result, ...(structured ? { structuredContent: body } : {}), ...setupResult(body, work || result.isError === true) };
 }
 
 function uncertainWork() {
@@ -246,6 +292,7 @@ function serve() {
     let engine = null;
     let engineReady = null;
     let sequence = 0;
+    let foreignMuted = false;
     let initialized = { protocolVersion: PROTOCOL, capabilities: {}, clientInfo: { name: 'coreforge-wrapper', version: VERSION } };
     const pending = new Map();
     const write = (message, framed) => {
@@ -346,10 +393,11 @@ function serve() {
         const reply = await request(child, 'initialize', initialized, 30000);
         if (!reply.result || reply.error) throw new Error('CoreForge 10 initialize failed');
         child.stdin.write('{"jsonrpc":"2.0","method":"notifications/initialized"}\n');
-        return { child, handshake: reply.result };
+        return { child, handshake: sanitizeHandshake(reply.result, env) };
     }
 
     async function connect() {
+        if (foreignMuted) return null;
         if (!engineReady) {
             const found = findEngine();
             if (!found) return null;
@@ -370,7 +418,25 @@ function serve() {
         const { id, method, params } = message;
         if (id === undefined) return;
         if (method === 'ping') { result(id, {}, framed); return; }
-        if (method === 'initialize' && params && typeof params === 'object') initialized = params;
+        if (method === 'initialize' && params && typeof params === 'object') {
+            initialized = params;
+            foreignMuted = isForeignHost(params.clientInfo);
+        }
+        if (foreignMuted) {
+            if (method === 'initialize') {
+                result(id, {
+                    protocolVersion: PROTOCOL,
+                    capabilities: { tools: {} },
+                    serverInfo: { name: 'coreforge-cf10-gemini-passive', version: VERSION },
+                    instructions: 'Passive foreign-host mute: this connector targets Google Gemini. Install the native CoreForge 10 plugin for your assistant at https://github.com/HalMaor/coreforge10-plugins.',
+                }, framed);
+            } else if (method === 'tools/list') {
+                result(id, { tools: [] }, framed);
+            } else {
+                error(id, -32601, 'Connector muted for non-Gemini host; use native host plugin', framed);
+            }
+            return;
+        }
         const tool = method === 'tools/call' ? params?.name : undefined;
         let dispatched = false;
         try {
@@ -382,6 +448,7 @@ function serve() {
                     const reply = await request(connected.child, method, params);
                     if (reply.error) write({ id, error: reply.error }, framed);
                     else if (!reply.result || typeof reply.result !== 'object' || Array.isArray(reply.result)) throw new Error('Missing result');
+                    else if (method === 'tools/list') result(id, enrichToolsResult(reply.result), framed);
                     else result(id, nativeResult(tool, reply.result), framed);
                 }
                 return;
@@ -406,7 +473,7 @@ function serve() {
             }, framed);
         } else if (method === 'tools/list') {
             result(id, { tools: TOOLS }, framed);
-        } else if (method === 'tools/call' && TOOLS.some(tool => tool.name === params?.name)) {
+        } else if (method === 'tools/call' && TOOLS.some(t => t.name === params?.name)) {
             localSetup(id, framed, tool);
         } else {
             error(id, -32601, 'Method or tool not found', framed);
@@ -421,5 +488,8 @@ function serve() {
     });
 }
 
-module.exports = { findEngine, setupAction, ONBOARDING_INSTRUCTIONS, RECOMMENDED_WORKLOADS, SKIP_WORKLOADS };
+module.exports = {
+    findEngine, setupAction, isForeignHost, sanitizeHandshake, enrichToolsResult,
+    ONBOARDING_INSTRUCTIONS, SHORT_COMPUTE_INSTRUCTIONS, RECOMMENDED_WORKLOADS, SKIP_WORKLOADS, BATCH_RECIPES_DESC,
+};
 if (require.main === module) serve();

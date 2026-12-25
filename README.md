@@ -1,8 +1,10 @@
-# CoreForge 10 (`CF-10`) — Google Antigravity Plugin (`coreforge-cf10` `v0.5.4`)
+# CoreForge 10 (`CF-10`) — Google Antigravity Plugin (`coreforge-cf10` `v0.6.0-rc.1`)
+
+> **Multi-assistant workstations:** Use the dedicated sovereign plugin for each AI assistant on your computer via the [CoreForge 10 Umbrella Plugin Catalog](https://github.com/HalMaor/coreforge10-plugins). *(Desktop CoreForge 10 on macOS, Linux, and Windows is completely separate from the mobile iOS/Android scanner app `CoreForge 10 Light`.)*
 
 ## Get your first result
 
-The free connector needs the CoreForge 10 engine on the computer that runs the job. A new user can try it free for 14 days without a payment card.
+The free connector needs the CoreForge 10 desktop engine on the computer that runs the job. A new user can try it free for 14 days without a payment card.
 
 **Using an assistant?** Once the connector is enabled, ask it this.
 
@@ -22,13 +24,13 @@ After a successful install, use the setup window if it opened. Otherwise run `"$
 
 > Use cf10_multicore_batch with large_file_reduce on 8,192 synthetic JSONL records, IDs 0 through 8,191. Give every record 640 padding characters. Set status to 503 for IDs divisible by 64 and 200 for the rest. Filter for 503 into a fresh temporary output file. Verify exactly 128 matching IDs, from 0 to 8,128 in steps of 64.
 
-Only count a verified output from the requested tool. If a reply is lost, inspect the output before trying again. See [the workload guide](AGENTS-GUIDE.md) for examples and limits.
+Only count a verified output from the requested tool. If a reply is lost, inspect the output before trying again. See [the desktop compute workload guide](AGENTS-GUIDE.md) for direct 1-step recipes and thresholds.
 
 The local onboarding bridge uses Node.js 18 or later.
 
-Gemini-tuned native Google Antigravity plugin bundle (`plugin.json` + `mcp_config.json` + `rules/AGENTS.md` + `skills/coreforge-cf10/SKILL.md` + `agents/cf10-batch-operator.md` + `hooks.json` + `assets/logo.svg`) driving your locally installed **CoreForge 10 (`CF-10 >= 3.1.3`, backwards-compatible with `>= 2.2.1`)** sealed engine (`CF10_AGENT_CLIENT=gemini-antigravity`).
+Gemini-tuned native Google Antigravity plugin bundle (`plugin.json` + `mcp_config.json` + `rules/AGENTS.md` + `skills/coreforge-cf10/SKILL.md` + `agents/cf10-batch-operator.md` + `hooks.json` + `assets/logo.svg`) driving your locally installed **CoreForge 10 (`CF-10 >= 3.1.6 / 3.2.0`, backwards-compatible with `>= 2.2.1`)** sealed desktop compute engine (`CF10_AGENT_CLIENT=gemini-antigravity`, `CF10_MCP_INSTRUCTIONS=short`).
 
-- **Plugin Version / Engine Target:** `v0.5.4` · Tuned for `CoreForge 10 v3.1.3` (`cf10-agent` 2-tool compact surface + automatic zero-restart `CF10_CANONICAL_BIN` live engine hot-reload; automatic `cf10-mcp` fallback)
+- **Plugin Version / Engine Target:** `v0.6.0-rc.1` · Tuned for `CoreForge 10 v3.1.6 / v3.2.0` (`cf10-agent` 2-tool compact surface + embedded 1-step JSON call templates + zero-restart `CF10_CANONICAL_BIN` live engine hot-reload + passive foreign-host mute)
 - **Desktop platforms** — macOS on Apple Silicon, Linux x86-64 and Windows x64 through the Microsoft Store. Check [compatibility and requirements](https://coreforge10.com/#compatibility).
 - **Contract:** `accurate-ventures.cf10-plugin-contract.v1`
 - **Public Signed Claims Ledgers:**
@@ -37,12 +39,12 @@ Gemini-tuned native Google Antigravity plugin bundle (`plugin.json` + `mcp_confi
 
 ---
 
-## 1. Gemini `v0.4.1` Optimizations Over the Constant `CF-10 v3.1` Engine
+## 1. Google Antigravity `v0.6.0` Desktop-Compute-First Architecture
 
-1. **Compact 2-Tool `cf10-agent` Surface (`196` `o200k_base` Schema Tokens, `-54.2%` vs 7-Tool `cf10-mcp`):** Exposes only `cf10_multicore_status` and `cf10_multicore_batch` with `50–135`-token compact wire replies (`OK`, `SINK`, `AGG`, `GRP`, `RECEIPT`), paired with a `189`-token `rules/AGENTS.md` routing table (`<= 200`-token standing budget).
-2. **Zero-Restart Live Engine Hot-Reload (`CF10_CANONICAL_BIN`):** Exports `CF10_CANONICAL_BIN="$HOME/.local/bin/cf10"` so upgrading the local engine via `install.sh` automatically `os.execv` hot-reloads resident Antigravity MCP daemons in-place on the next tool call with zero IDE restart and zero dropped requests.
-3. **In-Process Multimodal Document & Nested-Log Routing (`structured_doc_extract` + `large_file_reduce`):** Offloads multi-file / `>= 8`-page vector PDFs, scanned raster PDFs (local Apple Vision OCR, zero cloud calls), Word `.docx`, and multi-sheet Excel `.xlsx` (`structured_doc_extract` with fail-closed invoice arithmetic verification) plus `>= 5 MB` nested-JSON/CSV server logs (`large_file_reduce` in `O(1)` memory with dotted field filters and inline `<= 10`-group `GRP` rollups).
-4. **Authoritative Local Handoff & `cf10-batch-operator` Flash Subagent:** Instructs Gemini models (`Neon`, `Carbon`, `Pro`, `Flash`, `Flash-Lite`) to treat `OK` `text_output_path` / `SINK` / `AGG` / `GRP` outputs as authoritative rather than re-opening raw images or multi-page PDFs with `read_file`, while `hooks/cf10_bulk_read_guard.py` stays silent (`{}`) on `1–5` file reads, `rg -n`, and existing scripts.
+1. **Desktop-Compute-First Routing (`<= 165`-Token `rules/AGENTS.md` + `CF10_MCP_INSTRUCTIONS=short`):** Prioritizes local hardware GPU & 3D-indexed spatial/vector matrix joins (`gpu_spatial_matrix`), `10+` saved HTML contact/lead ETL & Markdown RAG corpora (`document_chunk_extract`), `50 MB+` or partitioned multi-file log/NDJSON/CSV reduction (`large_file_reduce`, exact big-int/decimal group sums), CSV/JSON to SQLite & `< 100 KB` D1 SQL (`d1_sql_pack`), and `50+` file multi-rule regex occurrence / Python-AST / secret audits (`codebase_file_scan`) — while keeping `1–5` file edits, known-symbol `rg -n`, and quick `< 25 MB` shell scripts direct.
+2. **Embedded 1-Step Tool Recipes & `cf10-batch-operator` Flash Subagent:** Embeds direct 1-line JSON templates inside `cf10_multicore_batch`'s tool description (eliminating exploratory `describe` round-trips) and delegates heavy multi-file sweeps to `cf10-batch-operator` (`flash`) so main `Neon` / `Carbon` / `Pro` context stays compact.
+3. **Sovereign Host Isolation (`isForeignHost` Passive Zero-Tool Mute):** Installs exclusively into `~/.gemini/config/plugins/coreforge-cf10` and passively returns `{ tools: [] }` if imported by a non-Antigravity MCP host (`Claude`, `Codex`, `Grok`, `Cursor`, or `Gemini CLI`), preventing duplicate tool collisions on multi-agent workstations.
+4. **Zero-Restart Live Engine Hot-Reload (`CF10_CANONICAL_BIN`):** Exports `CF10_CANONICAL_BIN="$HOME/.local/bin/cf10"` so installing or upgrading the local engine hot-reloads resident MCP sessions in-place on the next tool call without restarting Antigravity.
 
 ---
 
