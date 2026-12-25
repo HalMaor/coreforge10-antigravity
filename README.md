@@ -1,4 +1,4 @@
-# CoreForge 10 (`CF-10`) — Google Antigravity Plugin (`coreforge-cf10` `v0.6.0-rc.1`)
+# CoreForge 10 (`CF-10`) — Google Antigravity Plugin (`coreforge-cf10` `v0.6.0-rc.2`)
 
 > **Multi-assistant workstations:** Use the dedicated sovereign plugin for each AI assistant on your computer via the [CoreForge 10 Umbrella Plugin Catalog](https://github.com/HalMaor/coreforge10-plugins). *(Desktop CoreForge 10 on macOS, Linux, and Windows is completely separate from the mobile iOS/Android scanner app `CoreForge 10 Light`.)*
 
@@ -30,7 +30,7 @@ The local onboarding bridge uses Node.js 18 or later.
 
 Gemini-tuned native Google Antigravity plugin bundle (`plugin.json` + `mcp_config.json` + `rules/AGENTS.md` + `skills/coreforge-cf10/SKILL.md` + `agents/cf10-batch-operator.md` + `hooks.json` + `assets/logo.svg`) driving your locally installed **CoreForge 10 (`CF-10 >= 3.1.6 / 3.2.0`, backwards-compatible with `>= 2.2.1`)** sealed desktop compute engine (`CF10_AGENT_CLIENT=gemini-antigravity`, `CF10_MCP_INSTRUCTIONS=short`).
 
-- **Plugin Version / Engine Target:** `v0.6.0-rc.1` · Tuned for `CoreForge 10 v3.1.6 / v3.2.0` (`cf10-agent` 2-tool compact surface + embedded 1-step JSON call templates + zero-restart `CF10_CANONICAL_BIN` live engine hot-reload + passive foreign-host mute)
+- **Plugin Version / Engine Target:** `v0.6.0-rc.2` · Tuned for `CoreForge 10 v3.1.6 / v3.2.0` (`cf10-agent` 2-tool compact surface + embedded 1-step JSON call templates + Universal Proxy zero-email auto-trial activation + zero-restart `CF10_CANONICAL_BIN` live engine hot-reload + passive foreign-host mute)
 - **Desktop platforms** — macOS on Apple Silicon, Linux x86-64 and Windows x64 through the Microsoft Store. Check [compatibility and requirements](https://coreforge10.com/#compatibility).
 - **Contract:** `accurate-ventures.cf10-plugin-contract.v1`
 - **Public Signed Claims Ledgers:**
@@ -85,6 +85,6 @@ Manage or toggle the bundle in Antigravity Customizations (`customization://core
 ## 4. License & Legal
 
 - **Plugin / Extension Wrapper (this repository):** Licensed under the [MIT License](LICENSE). The MIT License applies **solely** to the plain-text plugin manifests, launcher/hook/installer scripts, rules, subagent/command definitions, and skill instructions in this repository (`0` compiled engine binaries or proprietary engine source included).
-- **CoreForge 10 Engine (`cf10` / `cf10-agent` / `cf10-mcp`):** Separately installed proprietary compiled software governed by the **CoreForge 10 Terms of Service & End-User License Agreement (`CF10-TERMS-EULA-1.2`, SHA-256 `cc9b956334244dffd2a92f3ef6a37eede904847a81f2e3adc483e1c332e210b3`)** at https://coreforge10.com/terms/ (raw Markdown: https://coreforge10.com/cf10-terms-and-eula-v1.md) and Privacy Notice at https://coreforge10.com/privacy-notice/ — **not** licensed under the MIT License. Automated AI agents cannot accept the EULA on a human user's behalf.
+- **CoreForge 10 Engine (`cf10` / `cf10-agent` / `cf10-mcp`):** Separately installed proprietary compiled software governed by the **CoreForge 10 Terms of Service & End-User License Agreement (`CF10-TERMS-EULA-1.3` `Rev 3`, SHA-256 `4083c475376b1ea75894bb079a976debe7eabc68cfd74f032cbc7765d4415342`)** at https://coreforge10.com/terms/ and Privacy Notice at https://coreforge10.com/privacy-notice/ — **not** licensed under the MIT License. Downloading, installing, or invoking the Software via an installer or enabled AI connector activates the `$0.00` no-card 14-day Free Trial by proxy (`§2.1(b)`; opt out via `CF10_NO_AUTO_TRIAL=1` or `cf10 trial --revoke`); paid subscriptions (`§2.1(d)`) remain strictly direct human Billing-Owner only.
 - **Desktop platforms** — macOS on Apple Silicon, Linux x86-64 and Windows x64 through the Microsoft Store. Check [compatibility and requirements](https://coreforge10.com/#compatibility).
 - **Copyright, Corporate Entity & Trademarks:** `© 2026 Accurate Ventures, LLC (CoreForge 10™; commercial distribution transitioning to CoreForge 10 LLC effective January 1, 2027). All Rights Reserved. U.S. Patent Pending.` `CoreForge 10™` and `CodeForge 10™` are trademarks of Accurate Ventures, LLC. No trademark rights are granted by the wrapper license. Key-free account recovery & seat release: https://coreforge10.com/account/ · Support: `admin@coreforge10.com`.

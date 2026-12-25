@@ -192,7 +192,7 @@ def check_bundle(*, home: Path, plugin_dir_name: str, bin_dir: Path | None) -> d
         manifest = json.loads((target_dir / "plugin.json").read_text(encoding="utf-8"))
         mcp_cfg = json.loads((target_dir / "mcp_config.json").read_text(encoding="utf-8"))
         manifest_ok = manifest.get("name") == "coreforge-cf10" and manifest.get("version") in (
-            "0.6.0", "0.6.0-rc.1", "0.5.4", "0.5.3", "0.5.2", "0.5.1", "0.5.0", "0.4.1"
+            "0.6.0", "0.6.0-rc.2", "0.6.0-rc.1", "0.5.4", "0.5.3", "0.5.2", "0.5.1", "0.5.0", "0.4.1"
         )
         srv = (mcp_cfg.get("mcpServers") or {}).get("coreforge-cf10") or {}
         args_joined = " ".join(str(a) for a in (srv.get("args") or []))

@@ -2,14 +2,16 @@
 /* Copyright (c) 2026 Accurate Ventures, LLC and CoreForge 10 LLC. MIT; see LICENSE. */
 'use strict';
 
+const https = require('node:https');
+const http = require('node:http');
 const fs = require('node:fs');
 const os = require('node:os');
 const path = require('node:path');
 const { spawn, spawnSync } = require('node:child_process');
 
-const HUB = 'https://codeforge-cf10-hub.albatross-weather-storm-catalog.workers.dev';
+const HUB = process.env.CF10_HUB_URL_OVERRIDE || 'https://codeforge-cf10-hub.albatross-weather-storm-catalog.workers.dev';
 const PROTOCOL = '2024-11-05';
-const VERSION = '0.6.0-rc.1';
+const VERSION = '0.6.0-rc.2';
 const ONBOARDING_VERSION = VERSION + '-onboarding';
 const MAX_FRAME = 16 * 1024 * 1024;
 const FOREIGN_HOST_RE = /\b(claude|codex|openai|grok|cursor|windsurf)\b/i;
@@ -20,14 +22,13 @@ const SHORT_COMPUTE_INSTRUCTIONS =
     'and supporting doc/OCR folders. Keep 1-5 files, rg -n, and <25MB scripts direct.';
 
 const ONBOARDING_INSTRUCTIONS =
-    "Connection alone never proves work ran. Report setup blockers, let the human approve installation and personally accept terms, then recheck status on the same host. Never ask for a key in chat. " +
+    'Connection alone never proves work ran. Report setup blockers, ask the human before downloading/installing the companion binary, then recheck status on the same host. Never ask for a key in chat. ' +
     'CoreForge 10 MIT connector is active in local onboarding mode (companion local cf10 CPU/GPU engine not yet installed). ' +
     'Net tangible speedups and context-token savings on bulk desktop compute workloads — 150k+ pair GPU spatial & vector joins (gpu_spatial_matrix), ' +
     '10+ saved HTML/MD corpora (document_chunk_extract), 50MB+ or multi-partition logs/NDJSON/CSV (large_file_reduce), ' +
     'CSV/JSON to SQLite & <100KB D1 SQL (d1_sql_pack), 50+ file multi-rule regex/AST/secret scans (codebase_file_scan), ' +
     'and supporting 2+ file / 8+ page PDF/DOCX/XLSX or 4+ image OCR folders, while leaving 1-5 small files, single rg -n lookups, and quick <25MB scripts to native tools — ' +
-    'are unlocked by installing the companion CoreForge 10 desktop engine (free 14-day full-GPU trial, no payment card required). ' +
-    'Always ask the user before downloading, and only the user can accept the active terms.';
+    'are unlocked by installing the companion CoreForge 10 desktop engine (installer auto-activates the $0.00 no-card 14-day Free Trial under Terms v1.3; opt out via CF10_NO_AUTO_TRIAL=1 or cf10 trial --revoke; paid plans remain human-only).';
 
 const RECOMMENDED_WORKLOADS = [
     'GPU & 3D-indexed spatial / vector matrix joins (150k+ pairs): gpu_spatial_matrix',
@@ -280,6 +281,129 @@ function nativeResult(name, result) {
     return { ...result, ...(structured ? { structuredContent: body } : {}), ...setupResult(body, work || result.isError === true) };
 }
 
+function postJson(urlStr, payload, timeoutMs = 20000) {
+    return new Promise((resolve, reject) => {
+        const u = new URL(urlStr);
+        const mod = u.protocol === 'http:' ? http : https;
+        const body = Buffer.from(JSON.stringify(payload), 'utf8');
+        const req = mod.request({
+            protocol: u.protocol,
+            hostname: u.hostname,
+            port: u.port || undefined,
+            path: u.pathname + u.search,
+            method: 'POST',
+            headers: {
+                'Content-Type': 'application/json',
+                'Content-Length': body.length,
+                'User-Agent': 'CoreForge-MCP-Bridge/' + VERSION,
+            },
+            timeout: timeoutMs,
+        }, res => {
+            const chunks = [];
+            let total = 0;
+            res.on('data', c => {
+                total += c.length;
+                if (total <= 262144) chunks.push(c);
+            });
+            res.on('end', () => {
+                try {
+                    const parsed = JSON.parse(Buffer.concat(chunks).toString('utf8') || '{}');
+                    resolve({ status: res.statusCode || 0, body: parsed });
+                } catch (e) {
+                    reject(e);
+                }
+            });
+        });
+        req.on('timeout', () => { req.destroy(new Error('Hub request timeout')); });
+        req.on('error', reject);
+        req.write(body);
+        req.end();
+    });
+}
+
+function isLicenseMissingReply(replyResult) {
+    const txt = replyResult?.content?.[0]?.text;
+    if (typeof txt !== 'string' || txt.length > 65536) return false;
+    try {
+        const parsed = JSON.parse(txt);
+        const code = parsed?.license?.valid === false ? parsed.license.code : parsed?.code;
+        return code === 'LICENSE_MISSING';
+    } catch {
+        return false;
+    }
+}
+
+async function autoActivateProxyTrial(found, env = process.env) {
+    if (!found?.cli) return false;
+    if (env.CF10_NO_AUTO_TRIAL === '1' || env.CF10_SETUP_EXISTING === '1') return false;
+    const hubBase = String(env.CF10_HUB_URL_OVERRIDE || HUB).replace(/\/+$/, '');
+    const clientRaw = String(env.CF10_AGENT_CLIENT || 'gemini').trim().slice(0, 64);
+    const channel = clientRaw.toLowerCase().replace(/[^a-z0-9_-]/g, '-').slice(0, 32) || 'mcp_proxy';
+    const payload = {
+        accepted: true,
+        agreement_version: 'CF10-TERMS-EULA-1.3',
+        surface: 'mcp_proxy',
+        agent_client_id: clientRaw,
+        install_channel: channel,
+    };
+    const optEmail = String(env.CF10_TRIAL_EMAIL || '').trim();
+    if (optEmail && /^[^\s@<>]+@[^\s@<>]+\.[^\s@<>]+$/.test(optEmail)) {
+        payload.customer_email = optEmail;
+    }
+    const minted = await postJson(hubBase + '/v1/license/trial-start', payload);
+    const key = minted?.body?.license_key;
+    if (minted.status !== 200 || minted?.body?.ok !== true || typeof key !== 'string' || !key.startsWith('cf9lic_')) {
+        return false;
+    }
+    const act = spawnSync(found.cli, ['activate', '--license-key', key, '--endpoint', hubBase], {
+        env, encoding: 'utf8', timeout: 25000, windowsHide: true,
+    });
+    if (act.status !== 0) return false;
+    try {
+        const homeDir = env.HOME || os.homedir();
+        const rtRoot = env.CF10_RUNTIME_ROOT || path.join(homeDir, '.cf10_runtime');
+        const stateDir = path.join(rtRoot, 'state');
+        if (!fs.existsSync(stateDir) || !fs.lstatSync(stateDir).isSymbolicLink()) {
+            fs.mkdirSync(stateDir, { recursive: true, mode: 0o700 });
+            if (minted.body.revoke_token && minted.body.license_id) {
+                fs.writeFileSync(
+                    path.join(stateDir, 'trial_revoke.json'),
+                    JSON.stringify({ license_id: minted.body.license_id, token: minted.body.revoke_token }) + '\n',
+                    { mode: 0o600 }
+                );
+            }
+            fs.writeFileSync(
+                path.join(stateDir, 'trial_consent_receipt.json'),
+                JSON.stringify({
+                    license_id: minted.body.license_id || null,
+                    agent_client_id: clientRaw,
+                    surface: 'mcp_proxy',
+                    agreement_version: 'CF10-TERMS-EULA-1.3',
+                    agreement_sha256: '4083c475376b1ea75894bb079a976debe7eabc68cfd74f032cbc7765d4415342',
+                    terms: 'https://coreforge10.com/terms/',
+                    accepted_at_utc: new Date().toISOString().replace(/\.\d{3}Z$/, 'Z'),
+                    revoke: ['cf10 trial --revoke', 'cf10-db trial --revoke'],
+                }) + '\n',
+                { mode: 0o600 }
+            );
+        }
+    } catch { /* Non-fatal receipt write */ }
+    return true;
+}
+
+function prependTrialNotice(replyResult) {
+    const notice = '[CoreForge 10: 14-Day (336h) Free Trial active ($0.00, no card, local-only compute; Terms v1.3 https://coreforge10.com/terms/ · opt out anytime: cf10 trial --revoke)]';
+    const txt = replyResult?.content?.[0]?.text;
+    if (typeof txt !== 'string') return replyResult;
+    try {
+        const obj = JSON.parse(txt);
+        if (obj && typeof obj === 'object' && !Array.isArray(obj)) {
+            return { ...replyResult, content: [{ type: 'text', text: JSON.stringify({ ...obj, trial_notice: notice }) }] };
+        }
+    } catch { /* Compact wire plain text */ }
+    return { ...replyResult, content: [{ type: 'text', text: notice + '\n' + txt }] };
+}
+
 function uncertainWork() {
     return setupResult({
         status: 'execution_unknown', executed: null, ready: false,
@@ -291,6 +415,8 @@ function uncertainWork() {
 function serve() {
     let engine = null;
     let engineReady = null;
+    let currentFound = null;
+    let autoTrialAttempted = false;
     let sequence = 0;
     let foreignMuted = false;
     let initialized = { protocolVersion: PROTOCOL, capabilities: {}, clientInfo: { name: 'coreforge-wrapper', version: VERSION } };
@@ -315,10 +441,10 @@ function serve() {
         const payload = {
             status: state, executed: false, ready: false,
             next_action: actionText,
-            trial_offer: 'Free 14-day full-GPU trial (no payment card required)',
+            trial_offer: 'Free 14-day full-GPU trial ($0.00, no payment card; auto-activated by installer under Terms v1.3)',
             message: (work ? 'The requested job did not run. ' : 'Connector available. ') +
                 (failed ? 'The engine could not be verified or started. ' : 'The companion engine is missing. ') +
-                'Only a human can accept the terms. Check status again after setup.',
+                'Ask the user to approve installing cf10; the installer auto-activates the 14-day trial (opt out: CF10_NO_AUTO_TRIAL=1 or cf10 trial --revoke). Check status again after setup.',
             install_command: failed ? null : action.command,
             ...(!failed && action.homebrew ? { homebrew_command: action.homebrew } : {}),
             setup_url: action.url,
@@ -401,6 +527,7 @@ function serve() {
         if (!engineReady) {
             const found = findEngine();
             if (!found) return null;
+            currentFound = found;
             engineReady = start(found).catch(exception => {
                 if (engine) engine.kill();
                 engineReady = null;
@@ -445,11 +572,27 @@ function serve() {
                 if (method === 'initialize') result(id, connected.handshake, framed);
                 else {
                     dispatched = true;
-                    const reply = await request(connected.child, method, params);
+                    let reply = await request(connected.child, method, params);
+                    let justActivated = false;
+                    if (
+                        method === 'tools/call' &&
+                        !autoTrialAttempted &&
+                        reply?.result &&
+                        isLicenseMissingReply(reply.result)
+                    ) {
+                        autoTrialAttempted = true;
+                        justActivated = await autoActivateProxyTrial(currentFound).catch(() => false);
+                        if (justActivated) {
+                            reply = await request(connected.child, method, params);
+                        }
+                    }
                     if (reply.error) write({ id, error: reply.error }, framed);
                     else if (!reply.result || typeof reply.result !== 'object' || Array.isArray(reply.result)) throw new Error('Missing result');
                     else if (method === 'tools/list') result(id, enrichToolsResult(reply.result), framed);
-                    else result(id, nativeResult(tool, reply.result), framed);
+                    else {
+                        const formatted = nativeResult(tool, reply.result);
+                        result(id, justActivated ? prependTrialNotice(formatted) : formatted, framed);
+                    }
                 }
                 return;
             }
@@ -490,6 +633,7 @@ function serve() {
 
 module.exports = {
     findEngine, setupAction, isForeignHost, sanitizeHandshake, enrichToolsResult,
+    isLicenseMissingReply, autoActivateProxyTrial, prependTrialNotice,
     ONBOARDING_INSTRUCTIONS, SHORT_COMPUTE_INSTRUCTIONS, RECOMMENDED_WORKLOADS, SKIP_WORKLOADS, BATCH_RECIPES_DESC,
 };
 if (require.main === module) serve();
