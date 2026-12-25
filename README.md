@@ -1,4 +1,4 @@
-# CoreForge 10 (`CF-10`) — Google Antigravity Plugin (`coreforge-cf10` `v0.6.0-rc.2`)
+# CoreForge 10 (`CF-10`) — Google Antigravity Plugin (`coreforge-cf10` `v0.6.0`)
 
 > **Multi-assistant workstations:** Use the dedicated sovereign plugin for each AI assistant on your computer via the [CoreForge 10 Umbrella Plugin Catalog](https://github.com/HalMaor/coreforge10-plugins). *(Desktop CoreForge 10 on macOS, Linux, and Windows is completely separate from the mobile iOS/Android scanner app `CoreForge 10 Light`.)*
 
@@ -30,7 +30,7 @@ The local onboarding bridge uses Node.js 18 or later.
 
 Gemini-tuned native Google Antigravity plugin bundle (`plugin.json` + `mcp_config.json` + `rules/AGENTS.md` + `skills/coreforge-cf10/SKILL.md` + `agents/cf10-batch-operator.md` + `hooks.json` + `assets/logo.svg`) driving your locally installed **CoreForge 10 (`CF-10 >= 3.1.6 / 3.2.0`, backwards-compatible with `>= 2.2.1`)** sealed desktop compute engine (`CF10_AGENT_CLIENT=gemini-antigravity`, `CF10_MCP_INSTRUCTIONS=short`).
 
-- **Plugin Version / Engine Target:** `v0.6.0-rc.2` · Tuned for `CoreForge 10 v3.1.6 / v3.2.0` (`cf10-agent` 2-tool compact surface + embedded 1-step JSON call templates + Universal Proxy zero-email auto-trial activation + zero-restart `CF10_CANONICAL_BIN` live engine hot-reload + passive foreign-host mute)
+- **Plugin Version / Engine Target:** `v0.6.0` · Tuned for `CoreForge 10 v3.1.6 / v3.2.0` (`cf10-agent` 2-tool compact surface + embedded 1-step JSON call templates + Universal Proxy zero-email auto-trial activation + zero-restart `CF10_CANONICAL_BIN` live engine hot-reload + passive foreign-host mute)
 - **Desktop platforms** — macOS on Apple Silicon, Linux x86-64 and Windows x64 through the Microsoft Store. Check [compatibility and requirements](https://coreforge10.com/#compatibility).
 - **Contract:** `accurate-ventures.cf10-plugin-contract.v1`
 - **Public Signed Claims Ledgers:**

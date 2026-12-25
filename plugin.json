@@ -1,7 +1,7 @@
 {
   "name": "coreforge-cf10",
   "displayName": "CoreForge 10 (CF-10)",
-  "version": "0.6.0-rc.2",
+  "version": "0.6.0",
   "description": "Local multi-core CPU SIMD + GPU desktop compute engine for large streaming NDJSON/CSV/log reduction, GPU spatial & vector matrix joins, saved HTML/contact & RAG ETL, SQLite/D1 compilation, multi-rule repo/AST audits, and supporting document/OCR folders.",
   "logo": "assets/logo.svg",
   "suggestedPrompts": [

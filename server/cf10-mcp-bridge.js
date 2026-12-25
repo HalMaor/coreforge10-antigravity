@@ -11,7 +11,7 @@ const { spawn, spawnSync } = require('node:child_process');
 
 const HUB = process.env.CF10_HUB_URL_OVERRIDE || 'https://codeforge-cf10-hub.albatross-weather-storm-catalog.workers.dev';
 const PROTOCOL = '2024-11-05';
-const VERSION = '0.6.0-rc.2';
+const VERSION = '0.6.0';
 const ONBOARDING_VERSION = VERSION + '-onboarding';
 const MAX_FRAME = 16 * 1024 * 1024;
 const FOREIGN_HOST_RE = /\b(claude|codex|openai|grok|cursor|windsurf)\b/i;

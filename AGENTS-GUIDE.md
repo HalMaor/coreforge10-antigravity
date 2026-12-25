@@ -1,4 +1,4 @@
-# CoreForge 10 — Desktop Compute Companion Engine & Gemini Agent Guide (`v0.6.0-rc.2`)
+# CoreForge 10 — Desktop Compute Companion Engine & Gemini Agent Guide (`v0.6.0`)
 
 > **What this repository / plugin is:** This MIT-licensed package is the lightweight, zero-network-on-startup local **MCP connector and subagent bridge** for **Desktop CoreForge 10 (`cf10`)** on Google Gemini. It contains no proprietary binaries and performs **zero automatic binary downloads** on startup.
 >
